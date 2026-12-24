@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube MPRIS Fix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "pjrd15",
   "homepage_url": "https://github.com/pjrd15/youtube-mpris-fix",
   "description": "Reliably fixes YouTube and YouTube Music MediaSession to Linux MPRIS metadata, artwork, position, and playback control sync in Firefox.",

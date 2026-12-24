@@ -1,6 +1,6 @@
 {
   "name": "youtube-mpris-fix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Minimal-permission Firefox Manifest V3 extension fixing YouTube and YouTube Music MediaSession to Linux MPRIS sync.",
