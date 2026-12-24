@@ -1,0 +1,32 @@
+{
+  "name": "youtube-mpris-fix",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal-permission Firefox Manifest V3 extension fixing YouTube and YouTube Music MediaSession to Linux MPRIS sync.",
+  "author": "pjrd15",
+  "homepage": "https://github.com/pjrd15/youtube-mpris-fix#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pjrd15/youtube-mpris-fix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pjrd15/youtube-mpris-fix/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "verify": "node scripts/verify-invariants.mjs",
+    "test": "node scripts/build.mjs && node scripts/verify-invariants.mjs && node --test test/*.test.mjs",
+    "lint": "node scripts/build.mjs && web-ext lint --warnings-as-errors --source-dir . --ignore-files 'src/**' 'test/**' 'scripts/**' '.github/**' '.gitignore' 'package.json' 'package-lock.json' 'README.md' 'PRIVACY.md' 'AMO_SUBMISSION.md' 'LICENSE' 'web-ext-artifacts/**' 'node_modules/**' 'icons/icon.svg'",
+    "pack": "node scripts/build.mjs && node scripts/verify-invariants.mjs && node scripts/pack.mjs",
+    "pack:source": "node scripts/pack-source.mjs"
+  },
+  "devDependencies": {
+    "web-ext": "^9.0.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube MPRIS Fix",
+  "version": "1.0.0",
+  "author": "pjrd15",
+  "homepage_url": "https://github.com/pjrd15/youtube-mpris-fix",
+  "description": "Reliably fixes YouTube and YouTube Music MediaSession to Linux MPRIS metadata, artwork, position, and playback control sync in Firefox.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://music.youtube.com/*"
+      ],
+      "exclude_matches": [
+        "*://www.youtube.com/embed/*",
+        "*://m.youtube.com/embed/*"
+      ],
+      "js": ["dist/content.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "youtube-mpris-fix@pjrd15.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify tag matches manifest.json and package.json version
+        id: version
+        run: |
+          MANIFEST_VERSION=$(node -p "JSON.parse(require('fs').readFileSync('manifest.json','utf8')).version")
+          PKG_VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")
+          EXPECTED_TAG="v${MANIFEST_VERSION}"
+          if [ "$MANIFEST_VERSION" != "$PKG_VERSION" ]; then
+            echo "Version mismatch: manifest.json=${MANIFEST_VERSION} vs package.json=${PKG_VERSION}" >&2
+            exit 1
+          fi
+          if [ "${GITHUB_REF_NAME}" != "${EXPECTED_TAG}" ]; then
+            echo "Tag mismatch: tag=${GITHUB_REF_NAME} vs expected=${EXPECTED_TAG}" >&2
+            exit 1
+          fi
+          echo "version=${MANIFEST_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Verify deterministic bundle, invariants, tests, and lint
+        run: |
+          npm run build:check
+          npm test
+          npm run lint
+
+      - name: Pack deterministic .xpi and AMO source archive
+        run: |
+          npm run pack
+          npm run pack:source
+
+      - name: Lint packaged .xpi
+        run: |
+          npx web-ext lint --warnings-as-errors \
+            --source-dir "web-ext-artifacts/youtube-mpris-fix-${{ steps.version.outputs.version }}.xpi"
+
+      - name: Verify bit-for-bit reproducibility from AMO source archive
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          mkdir -p /tmp/amo-repro
+          unzip -q "web-ext-artifacts/youtube-mpris-fix-${VERSION}-source.zip" -d /tmp/amo-repro
+          (cd /tmp/amo-repro && node scripts/build.mjs && node scripts/pack.mjs)
+          ORIG_SHA=$(sha256sum "web-ext-artifacts/youtube-mpris-fix-${VERSION}.xpi" | awk '{print $1}')
+          REPRO_SHA=$(sha256sum "/tmp/amo-repro/web-ext-artifacts/youtube-mpris-fix-${VERSION}.xpi" | awk '{print $1}')
+          echo "Original .xpi SHA-256:   ${ORIG_SHA}"
+          echo "Reproduced .xpi SHA-256: ${REPRO_SHA}"
+          if [ "$ORIG_SHA" != "$REPRO_SHA" ]; then
+            echo "Reproducibility check failed!" >&2
+            exit 1
+          fi
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          (
+            cd web-ext-artifacts
+            sha256sum \
+              "youtube-mpris-fix-${VERSION}.xpi" \
+              "youtube-mpris-fix-${VERSION}-source.zip" \
+              > SHA256SUMS.txt
+          )
+          cat web-ext-artifacts/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release create "${GITHUB_REF_NAME}" \
+            "web-ext-artifacts/youtube-mpris-fix-${VERSION}.xpi" \
+            "web-ext-artifacts/youtube-mpris-fix-${VERSION}-source.zip" \
+            "web-ext-artifacts/SHA256SUMS.txt" \
+            --title "YouTube MPRIS Fix v${VERSION}" \
+            --generate-notes

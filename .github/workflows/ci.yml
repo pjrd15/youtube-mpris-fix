@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Verify deterministic bundle is up to date
+        run: npm run build:check
+
+      - name: Run static invariants and unit/integration tests
+        run: npm test
+
+      - name: Lint extension with web-ext
+        run: npm run lint
