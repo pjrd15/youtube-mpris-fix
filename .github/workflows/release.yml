@@ -40,8 +40,9 @@ jobs:
       - name: Install devDependencies
         run: npm ci
 
-      - name: Verify deterministic bundle, invariants, tests, and lint
+      - name: Build and verify bundle, invariants, tests, and lint
         run: |
+          npm run build
           npm run build:check
           npm test
           npm run lint

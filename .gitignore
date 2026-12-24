@@ -1,4 +1,48 @@
+# Dependencies & package manager caches
 node_modules/
+.npm/
+.pnp
+.pnp.js
+
+# Build outputs & packaged extension artifacts
+dist/
 web-ext-artifacts/
+*.xpi
+*.zip
+*.crx
+*.pem
+SHA256SUMS.txt
+
+# Test coverage, caches & temporary directories
+coverage/
+.nyc_output/
+.cache/
+.tmp/
+tmp/
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment & web-ext signing secrets
+.env
+.env.*
+.web-ext-config.js
+.web-ext-config.cjs
+.web-ext-config.mjs
+
+# Local-only maintainer notes
+AMO_SUBMISSION.md
+
+# OS & editor files
 .DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

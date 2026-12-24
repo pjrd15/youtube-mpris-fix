@@ -13,7 +13,6 @@ const TOP_LEVEL_FILES = [
   'package-lock.json',
   'README.md',
   'PRIVACY.md',
-  'AMO_SUBMISSION.md',
   'LICENSE',
 ];
 

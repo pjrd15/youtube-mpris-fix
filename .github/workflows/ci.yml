@@ -25,7 +25,10 @@ jobs:
       - name: Install devDependencies
         run: npm ci
 
-      - name: Verify deterministic bundle is up to date
+      - name: Build deterministic content script bundle
+        run: npm run build
+
+      - name: Verify deterministic build repeatability
         run: npm run build:check
 
       - name: Run static invariants and unit/integration tests
